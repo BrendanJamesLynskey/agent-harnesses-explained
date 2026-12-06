@@ -33,7 +33,7 @@ The sub-agent is scripted, and its report keeps exactly the five facts the task 
 
 <Layer kind="maths">
 
-Let $N$ be the tokens sent to the model over a run (every call's whole prompt). Inline, a note of $R$ tokens read on turn $j$ is re-sent on every later turn, so it costs about $R\,(n - j)$ tokens over an $n$-turn run. With a sub-agent, the parent instead carries the report of $S \ll R$ tokens, and the sub-agent pays for its own loop, $N_{\text{child}}$. The saving
+Let $N$ be the tokens sent to the model over a run (every call's whole prompt), and $n$ the number of turns. Inline, a note of $R$ tokens read on turn $j$ is re-sent on every later turn, so it costs about $R\,(n - j)$ tokens over an $n$-turn run. With a sub-agent, the parent instead carries the report of $S \ll R$ tokens, and the sub-agent pays for its own loop, $N_{\text{child}}$. The saving $\Delta N$ (inline total minus the parent's and the sub-agent's totals)
 
 $$
 \Delta N = N_{\text{inline}} - (N_{\text{parent}} + N_{\text{child}})

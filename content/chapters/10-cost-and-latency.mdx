@@ -32,13 +32,13 @@ Prices are list prices accessed 2026-10-16 (the [Claude](https://platform.claude
 
 <Layer kind="maths">
 
-For model call $t$ with $I_t$ prompt tokens, $K_t$ of them read from the cache, and $O_t$ output tokens,
+For model call $t$ with $I_t$ prompt tokens, $K_t$ of them read from the cache, and $O_t$ output tokens, at the input, cache-read and output prices per token $p_{\text{in}}$, $p_{\text{cache}}$ and $p_{\text{out}}$, the run's cost $C$ is
 
 $$
 C = \sum_t \big[(I_t - K_t)\,p_{\text{in}} + K_t\,p_{\text{cache}} + O_t\,p_{\text{out}}\big],
 $$
 
-where $p_{\text{in}}$ becomes the cache-write price $p_{\text{write}} = w\,p_{\text{in}}$ on a call whose prompt is written to the cache, and $p_{\text{cache}} = \rho\,p_{\text{in}}$. On a reasoning model each call also generates $R_t$ thinking tokens, which add $R_t\,p_{\text{out}}$ to the cost and $R_t / r_{\text{decode}}$ to the time. With $R$ thinking tokens a call over $n$ calls, the output side grows by $nR$ while the input side, $\sum_t I_t$, does not change (the engine does not keep thinking in the context), so output becomes the larger part of the bill once $nR\,p_{\text{out}}$ plus the answers' cost exceeds the prompt's cost. Each call's time is a fixed overhead $t_0$, plus the uncached prompt at the prefill rate, plus the output at the decode rate; a run adds the tools, the waits for the human and any back-off:
+where $p_{\text{in}}$ becomes the cache-write price $p_{\text{write}} = w\,p_{\text{in}}$ on a call whose prompt is written to the cache, and $p_{\text{cache}} = \rho\,p_{\text{in}}$ ($w$ is chapter 4's write premium and $\rho$ its read multiplier). On a reasoning model each call also generates $R_t$ thinking tokens (with $r_{\text{prefill}}$ and $r_{\text{decode}}$ the prefill and decode rates in tokens per second), which add $R_t\,p_{\text{out}}$ to the cost and $R_t / r_{\text{decode}}$ to the time. With $R$ thinking tokens a call (the same each time) over $n$ calls, the output side grows by $nR$ while the input side, $\sum_t I_t$, does not change (the engine does not keep thinking in the context), so output becomes the larger part of the bill once $nR\,p_{\text{out}}$ plus the answers' cost exceeds the prompt's cost. Each call's time is a fixed overhead $t_0$, plus the uncached prompt at the prefill rate, plus the output at the decode rate; a run adds the tools, the waits for the human ($w$ each) and any back-off, giving the run's time $T$ in seconds:
 
 $$
 T = \sum_t \Big[t_0 + \frac{I_t - K_t}{r_{\text{prefill}}} + \frac{O_t}{r_{\text{decode}}}\Big] + \sum t_{\text{tool}} + \sum w .

@@ -32,7 +32,7 @@ The sandbox here checks the command line, which is all a simulated shell has: it
 
 <Layer kind="maths">
 
-Write a call's fate as three predicates, checked in order: the permission decision $\text{allowed}(c)$ (with a human's answer if the rules asked), the pre-tool hooks' $\text{blocked}(c)$, and for a shell command the sandbox's $\text{inside}(c)$:
+For a tool call $c$, write its fate as three predicates, checked in order: the permission decision $\text{allowed}(c)$ (with a human's answer if the rules asked), the pre-tool hooks' $\text{blocked}(c)$, and for a shell command the sandbox's $\text{inside}(c)$:
 
 $$
 \text{runs}(c) = \text{allowed}(c) \land \lnot\,\text{blocked}(c) \land \text{inside}(c).

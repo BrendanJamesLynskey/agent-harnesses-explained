@@ -33,7 +33,7 @@ The run is **simulated**: the tools act on a small in-memory repository, and tim
 
 <Layer kind="maths">
 
-Let $S$ be the system prompt, $T$ the tool definitions, $U$ the task, and $a_i$ and $r_i$ the model's message and the tool results of turn $i$, all in tokens. Turn $t$ sends
+Let $S$ be the system prompt, $T$ the tool definitions, $U$ the task, and $a_i$ and $r_i$ the model's message and the tool results of turn $i$, all in tokens. Turn $t$ sends $C_t$ tokens (the whole context):
 
 $$
 C_t = S + T + U + \sum_{i<t} (a_i + r_i).
@@ -41,7 +41,7 @@ $$
 
 <span id="ha-square" />
 
-If every turn adds about the same $\Delta = a + r$, the context grows linearly, $C_t \approx C_1 + (t-1)\Delta$, and the total sent over $n$ turns grows with the square:
+If every turn adds about the same $\Delta = a + r$ tokens (a typical message plus its tool results), the context grows linearly, $C_t \approx C_1 + (t-1)\Delta$ ($C_1$ is the first turn's prompt, $t$ the turn number), and the total sent over $n$ turns grows with the square:
 
 $$
 \sum_{t=1}^{n} C_t \approx n\,C_1 + \Delta\,\frac{n(n-1)}{2}.
