@@ -9,6 +9,8 @@
 
 [Chapter 1](/learn/01-the-agent-loop) showed that an agent re-sends its whole context on every call. Almost all of it is the same as last time: the system prompt, the tool definitions, and every message so far; only the newest messages are new. A provider that keeps the processed prefix of recent prompts (the model's key-value cache for those tokens) can skip recomputing it and charge less for it. That is **prompt caching**, and an agent is the best possible customer for it.
 
+<span id="ha-rho" />
+
 Three numbers describe a provider's cache, and the rest of this chapter is written in them. A cache **read** costs $\rho$ times the input price, the **read multiplier**. A cache **write** costs $w$ times the input price, the **write premium**. And a prefix is only cached if it is at least $L_{\min}$ tokens long, the **minimum cacheable length**. They differ by model and by generation (the table below):
 
 - On the Claude API the 5-minute write costs $w = 1.25$. Reads cost $\rho = 0.1$ on most models, but <V of="prices.claude-sonnet-5.5.read_multiplier" fmt="num" /> on Sonnet 5.5 and Opus 5.5 and <V of="prices.claude-fable-5.1.read_multiplier" fmt="num" /> on Fable 5.1. The minimum is <V of="prices.claude-sonnet-5.5.min_tokens" fmt="int" /> tokens on the 5.x models, against <V of="prices.claude-sonnet-4.6.min_tokens" fmt="int" /> for Sonnet 4.6 and <V of="prices.claude-haiku-4.5.min_tokens" fmt="int" /> for Haiku 4.5.
@@ -141,8 +143,8 @@ Sources, accessed 2026-10-16: [Claude API pricing](https://platform.claude.com/d
   input="number"
   v="ch04.breakEven.sonnet55"
   q="With the 5-minute write on Sonnet 5.5, how many re-uses k of a cached prefix repay the write premium? (k > (w − 1)/(1 − ρ))"
-  href="#ha-cache-maths"
-  more="When a cache write pays"
+  href="#ha-rho"
+  more="The write premium and the read multiplier"
 >
   The write costs $w = 1.25$ times the input price and a read
   $\rho$ = <V of="prices.claude-sonnet-5.5.read_multiplier" fmt="num" /> times,

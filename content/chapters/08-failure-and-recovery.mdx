@@ -17,6 +17,10 @@ Tools fail. A network call times out, a test runner crashes, a file is locked. A
 
 Seed 0, with no retries, shows the failure: the shell fails twice in a row, the model asks for the same `pytest` a third time, and loop detection stops the run after <V of="recovery.r0-stop.elapsed" fmt="ms" />, with the bug unfixed. One retry is not enough for this seed either. With two, the retries absorb every failure and the run finishes in <V of="recovery.r2-stop.elapsed" fmt="ms" /> after <V of="recovery.r2-stop.retries" fmt="int" /> retries: slower than a lucky run, because waiting is the price of a retry.
 
+<span id="ha-retry-rule" />
+
+The arithmetic of a retry budget is short. A call fails only if every attempt fails, so with a failure chance $p$ per attempt and $r$ retries it fails with probability $p^{r+1}$ and succeeds with $1 - p^{r+1}$. The waits between attempts add up: each wait is the one before it times the growth factor.
+
 <span id="ha-nudge" />
 
 Now set the budget to 0 and choose **nudge**. The run "finishes": the nudge moves the model on, it edits the file, the last test run fails again, and the model reports that all the tests pass. The run's status is done; the tests never passed. A harness that counts "the model said it was done" as success will report this run as a success. Counting only runs whose last test run passed tells the truth, and that is what the chart below does.
@@ -101,8 +105,8 @@ return events[events.length - 1]!.status === "done" && lastOk;
   of="recovery.model.2.call"
   tol={0.01}
   q="Each attempt fails with probability 0.3. With a budget of 2 retries, what is the chance one call succeeds? (to three decimals)"
-  href="#ha-retry-maths"
-  more="The retry maths"
+  href="#ha-retry-rule"
+  more="The arithmetic of a retry"
 >
   It fails only if all three attempts fail: $1 - 0.3^3$. Each retry multiplies
   the failure probability by $p$ again.
@@ -134,11 +138,11 @@ return events[events.length - 1]!.status === "done" && lastOk;
   of="recovery.model.4.backoff"
   fmt="ms"
   q="Back-off starts at 500 ms and doubles. How long does a call that uses a budget of 4 retries wait in all, in seconds?"
-  href="#ha-retry-maths"
-  more="The retry maths"
+  href="#ha-retry-rule"
+  more="The arithmetic of a retry"
 >
-  $b(f^r - 1)/(f - 1)$ = 500 ms × (16 − 1): the waits double each time, so the
-  last one is as long as all the others together. Past two retries, a bigger
+  500 ms + 1 s + 2 s + 4 s: the waits double each time, so the last one is
+  longer than all the earlier ones together. Past two retries, a bigger
   budget bought this task nothing.
 </Check>
 
