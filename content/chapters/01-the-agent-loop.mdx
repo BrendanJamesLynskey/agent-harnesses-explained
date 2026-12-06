@@ -17,6 +17,10 @@ The animation runs that loop in the simulator this site is built on, on a small 
 
 Watch the bar underneath. Every turn, the harness sends the **whole** context again: the system prompt, the tool definitions, the task, and everything said so far. The first call is <V of="loop.scripted.first_input" fmt="tokens" />, of which the tool definitions alone are <V of="loop.scripted.tools_tokens" fmt="tokens" />; by the last it is <V of="loop.scripted.peak" fmt="tokens" />. Over the run the model is sent <V of="loop.scripted.input_tokens" fmt="tokens" /> in total, against <V of="loop.scripted.output_tokens" fmt="tokens" /> it writes. Re-reading the context is where an agent's tokens go, which is why the next chapters are about what goes into it.
 
+<span id="ha-quadratic" />
+
+There is a consequence for long runs. Each turn sends everything before it, so the context grows a little every turn and the total sent grows with the **square** of the number of turns: twice as many turns, about four times the tokens sent. What the model writes grows only in step with the number of turns.
+
 Switch the run to one of the **recorded traces**. These are real runs of Qwen2.5-1.5B-Instruct, a small open-weights model, on a CPU, recorded once and replayed here token for token: the harness rebuilds every prompt and checks it matches the recording byte for byte. The small model fails, and the ways it fails are the reasons harnesses exist. On the same task it lists the files and then claims `calc.py` is missing, though the listing shows it. In ReAct style it runs the tests correctly, then wraps its tool call in a Markdown code fence that the parser rejects, twice, and finally reports success without having changed anything. Asked to look up two numbers and calculate, it searches well, two queries in one turn, but then does the arithmetic in prose instead of calling the calculator, gets it wrong and runs into its output limit. The [traces page](/traces) has each recording and its provenance.
 
 </Layer>
@@ -115,7 +119,7 @@ The loop itself is the one the ReAct paper made popular: reason, act, observe, r
   v="ch01.toolsShare"
   fmt="pct"
   abs={5}
-  q="What share of the first call's prompt is the four tool definitions?"
+  q="What share of the first call's prompt is the tool definitions?"
   href="#ha-whole-context"
   more="The whole context, every turn"
 >
@@ -135,8 +139,8 @@ The loop itself is the one the ReAct paper made popular: reason, act, observe, r
   ]}
   answer={1}
   q="If each turn adds about the same number of tokens, how does the total sent over a run grow with its length?"
-  href="#ha-square"
-  more="The maths of the loop"
+  href="#ha-quadratic"
+  more="Why long runs cost so much"
 >
   Each turn's prompt is longer than the last by about $\Delta$, so the sum of
   $n$ prompts is about $n C_1 + \Delta\, n(n-1)/2$: quadratic in $n$, while
