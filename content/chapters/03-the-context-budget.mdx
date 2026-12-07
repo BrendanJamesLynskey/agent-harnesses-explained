@@ -31,13 +31,13 @@ The windows here are tiny on purpose, so a short task fills them; real models ha
 
 <span id="ha-compact-maths" />
 
-With window $W$, reserve $R$ for the answer and trigger fraction $\theta$, the harness compacts before turn $t$ when $C_t + R > \theta W$. Truncation then removes the oldest messages $m_1, m_2, \dots$ until
+With window $W$, reserve $R$ for the answer and trigger fraction $\theta$, the harness compacts before turn $t$ when $C_t + R > \theta W$ ($C_t$ is the context size in tokens at turn $t$; $W$, $R$ and the sizes below are all in tokens). Truncation then removes the oldest messages $m_1, m_2, \dots$ ($|m_j|$ is the size of message $j$) until
 
 $$
 C_t - \sum_{j \le k} |m_j| + R \le \tau W ,
 $$
 
-with the target $\tau$ = <V of="policy.context.target" fmt="num" /> here. Summarising replaces messages $m_1 \dots m_k$ by a summary $s$, for the price of one more model call that reads them all:
+with $k$ the number of messages removed and the target fraction $\tau$ = <V of="policy.context.target" fmt="num" /> here. Summarising replaces messages $m_1 \dots m_k$ by a summary $s$ ($|s|$ tokens; $|s|_{\text{out}}$ is the summary as the model writes it), for the price of one more model call that reads them all:
 
 $$
 \text{saved per later call} = \sum_{j \le k} |m_j| - |s|, \qquad \text{cost now} = |\text{instruction}| + \sum_{j \le k} |m_j| + |s|_{\text{out}} .

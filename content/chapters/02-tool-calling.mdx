@@ -39,7 +39,7 @@ The scripted model always repairs its broken call on the next turn; real models 
 
 <Layer kind="maths">
 
-Let the malformed call be sent with context $C_{\text{bad}}$, its text be $a_{\text{bad}}$ tokens and the error the harness returns be $e$ tokens. Without the failure, that call would not have happened, and neither message would sit in the context. So, over the rest of a run with $n_{\text{later}}$ more calls,
+Let the malformed call be sent with context $C_{\text{bad}}$, its text be $a_{\text{bad}}$ tokens and the error the harness returns be $e$ tokens. Without the failure, that call would not have happened, and neither message would sit in the context. So, over the rest of a run with $n_{\text{later}}$ more calls, the extra input tokens $\Delta_{\text{in}}$ and extra output tokens $\Delta_{\text{out}}$ are
 
 $$
 \Delta_{\text{in}} = C_{\text{bad}} + (a_{\text{bad}} + e)\, n_{\text{later}}, \qquad \Delta_{\text{out}} = a_{\text{bad}}.

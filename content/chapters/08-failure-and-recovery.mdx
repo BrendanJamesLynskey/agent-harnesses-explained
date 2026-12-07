@@ -19,7 +19,7 @@ Seed 0, with no retries, shows the failure: the shell fails twice in a row, the 
 
 <span id="ha-retry-rule" />
 
-The arithmetic of a retry budget is short. A call fails only if every attempt fails, so with a failure chance $p$ per attempt and $r$ retries it fails with probability $p^{r+1}$ and succeeds with $1 - p^{r+1}$. The waits between attempts add up: each wait is the one before it times the growth factor.
+The arithmetic of a retry budget is short. A call fails only if every attempt fails, so with a failure chance $p$ per attempt and $r$ retries it fails with probability $p^{r+1}$ and succeeds with $1 - p^{r+1}$. The waits between attempts add up: each wait is the one before it times the growth factor $f$, starting from a first wait $b$.
 
 <span id="ha-nudge" />
 
@@ -43,19 +43,19 @@ The shell's failure rate (30% of attempts, independent, seeded), the back-off sc
 
 <span id="ha-retry-maths" />
 
-If each attempt fails independently with probability $p$, a call with a budget of $r$ retries fails only when all $r+1$ attempts do:
+If each attempt fails independently with probability $p$, a call with a budget of $r$ retries fails only when all $r+1$ attempts do, so one call succeeds with probability $P_{\text{call}}$:
 
 $$
 P_{\text{call}} = 1 - p^{\,r+1},
 $$
 
-so with $p$ = <V of="recovery.model.p" fmt="num" />, one call succeeds with probability <V of="recovery.model.0.call" fmt="num" />, <V of="recovery.model.1.call" fmt="num" /> and <V of="recovery.model.2.call" fmt="num" /> for 0, 1 and 2 retries. A run is a chain of calls: here the model repeats a failed test run, and loop detection allows two identical calls in a row, so a test step is lost only when two calls in a row fail, with probability $q^2$ where $q = p^{\,r+1}$. The task has two test steps:
+so with $p$ = <V of="recovery.model.p" fmt="num" />, one call succeeds with probability <V of="recovery.model.0.call" fmt="num" />, <V of="recovery.model.1.call" fmt="num" /> and <V of="recovery.model.2.call" fmt="num" /> for 0, 1 and 2 retries. A run is a chain of calls: here the model repeats a failed test run, and loop detection allows two identical calls in a row, so a test step is lost only when two calls in a row fail, with probability $q^2$ where $q = p^{\,r+1}$. The task has two test steps, and $P_{\text{run}}$ is the chance that the whole run succeeds:
 
 $$
 P_{\text{run}} = (1 - q^2)^2 ,
 $$
 
-which predicts <V of="recovery.model.0.run" fmt="pct" />, <V of="recovery.model.1.run" fmt="pct" /> and <V of="recovery.model.2.run" fmt="pct" />; the 100 seeded runs measured <V of="sweeps.recovery.stop.0.success" fmt="pct" />, <V of="sweeps.recovery.stop.1.success" fmt="pct" /> and <V of="sweeps.recovery.stop.2.success" fmt="pct" />, within sampling error (about ±4 points at 100 runs). The price is time: the waits before retry $k$ are $b f^{k}$, so a call that uses its whole budget waits $T_{\text{wait}} = b\,(f^{r}-1)/(f-1)$, here <V of="recovery.model.2.backoff" fmt="ms" /> for two retries and <V of="recovery.model.4.backoff" fmt="ms" /> for four, on top of the failed attempts themselves.
+which predicts <V of="recovery.model.0.run" fmt="pct" />, <V of="recovery.model.1.run" fmt="pct" /> and <V of="recovery.model.2.run" fmt="pct" />; the 100 seeded runs measured <V of="sweeps.recovery.stop.0.success" fmt="pct" />, <V of="sweeps.recovery.stop.1.success" fmt="pct" /> and <V of="sweeps.recovery.stop.2.success" fmt="pct" />, within sampling error (about ±4 points at 100 runs). The price is time: the waits before retry $k$ are $b f^{k}$, so a call that uses its whole budget ($b$ the first wait, $f$ the growth factor) waits $T_{\text{wait}} = b\,(f^{r}-1)/(f-1)$, here <V of="recovery.model.2.backoff" fmt="ms" /> for two retries and <V of="recovery.model.4.backoff" fmt="ms" /> for four, on top of the failed attempts themselves.
 
 </Layer>
 
